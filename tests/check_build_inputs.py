@@ -19,6 +19,7 @@ def main() -> None:
     external_mk = read("buildroot-external/external.mk")
     patch = read("buildroot-external/patches/nbd/3.26.1/0001-require-client-certificate.patch")
     kernel_hash = read("buildroot-external/patches/linux/6.18.71/linux.hash")
+    headers_hash = read("buildroot-external/patches/linux-headers/6.18.71/linux-headers.hash")
     builder = read("colab/build.py")
     notebook_raw = read("colab/build.ipynb")
     notebook = json.loads(notebook_raw)
@@ -81,6 +82,10 @@ def main() -> None:
     assert "HAVE_GNUTLS 1" in builder
     assert "GNUTLS_CERT_REQUIRE" in builder
     assert re.search(r"^sha256 [0-9a-f]{64} linux-6\.18\.71\.tar\.xz$", kernel_hash, re.M)
+    # linux and linux-headers are separate Buildroot packages sharing one
+    # tarball; BR2_DOWNLOAD_FORCE_CHECK_HASHES requires a hash file per
+    # package RAWNAME, keyed by patches/<pkg>/<version>/<pkg>.hash.
+    assert headers_hash == kernel_hash
     assert notebook["nbformat"] == 4 and len(notebook["cells"]) >= 4
     assert "BR2_JLEVEL" in builder
     assert "Top-level make -jN" in builder

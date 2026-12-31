@@ -13,7 +13,7 @@
 
 - Never build from Buildroot master or an unpinned Linux archive.
 - The Colab builder verifies the Buildroot commit and Linux kernel SHA-256 before compilation.
-- Buildroot extra hashes are stored in buildroot-external/patches/linux/6.18.71/linux.hash and enabled through BR2_GLOBAL_PATCH_DIR.
+- Buildroot extra hashes are stored in buildroot-external/patches/linux/6.18.71/linux.hash and buildroot-external/patches/linux-headers/6.18.71/linux-headers.hash, enabled through BR2_GLOBAL_PATCH_DIR. Both files are required: `linux` and `linux-headers` are separate Buildroot packages sharing one tarball, and hash lookup is per package name (`patches/<pkg>/<version>/<pkg>.hash`).
 - Commit Cargo.lock and the Rust toolchain file when Rust crates are added.
 - Record compiler versions and the project Git commit in every release manifest.
 
