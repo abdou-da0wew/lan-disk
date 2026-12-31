@@ -22,3 +22,8 @@ dhcpcd.version=10.5.2
 mdns-sd.version=0.23.1
 mdns-sd.features=dns-sd,ipv4,ipv6
 dhcpcd.ipv6_ia_na=1
+
+# Project repository cloned by the Colab build VM. Must stay plain public
+# HTTPS: the VM holds no credentials.
+project.git_url=https://github.com/abdou-da0wew/lan-disk.git
+project.ref=main

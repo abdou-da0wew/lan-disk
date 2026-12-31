@@ -2,6 +2,7 @@
 /buildroot/
 /output/
 /dl/
+/releases/
 /ccache/
 *.iso
 *.img

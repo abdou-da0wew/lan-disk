@@ -20,7 +20,47 @@ def main() -> None:
     patch = read("buildroot-external/patches/nbd/3.26.1/0001-require-client-certificate.patch")
     kernel_hash = read("buildroot-external/patches/linux/6.18.71/linux.hash")
     builder = read("colab/build.py")
-    notebook = json.loads(read("colab/build.ipynb"))
+    notebook_raw = read("colab/build.ipynb")
+    notebook = json.loads(notebook_raw)
+    remote = read("colab/remote_build.py")
+    makefile = read("Makefile")
+    gitignore = read(".gitignore")
+
+    git_url = "https://github.com/abdou-da0wew/lan-disk.git"
+    assert f"project.git_url={git_url}" in lock
+    assert "project.ref=main" in lock
+    assert "@" not in git_url, "project URL must not embed credentials"
+    assert git_url in notebook_raw, "notebook PROJECT_GIT_URL drifted from sources.lock"
+    for package in (
+        "build-essential",
+        "bison",
+        "flex",
+        "cpio",
+        "rsync",
+        "gawk",
+        "libelf-dev",
+        "libncurses-dev",
+        "libssl-dev",
+        "qemu-system-x86",
+        "ovmf",
+        "xorriso",
+        "grub-pc-bin",
+        "grub-efi-amd64-bin",
+        "mtools",
+        "dosfstools",
+        "git",
+    ):
+        assert package in remote, f"Colab payload missing apt package: {package}"
+    assert "def validate_git_url" in remote
+    assert "check_build_inputs.py" in remote
+    assert "colab" in remote and "build.py" in remote
+    assert "ARTIFACTS.txt" in remote
+    assert "colab-build" in makefile
+    assert "colab-fetch" in makefile
+    assert "colab-stop" in makefile
+    assert "--keep" in makefile
+    assert "sha256sum -c" in makefile
+    assert "releases/" in gitignore
 
     assert "buildroot.commit=fdd5941e9753447802dc5fdcd67da3fc31f86659" in lock
     assert "linux.version=6.18.71" in lock
