@@ -7,7 +7,7 @@ EXTERNAL := $(PROJECT_DIR)/buildroot-external
 DEFCONFIG := landisk_x86_64_defconfig
 
 .PHONY: help check fetch-buildroot configure build clean distclean \
-	colab-verify colab-build colab-fetch colab-stop
+	colab-verify colab-build colab-fetch colab-status colab-stop
 
 # Official Google Colab CLI build flow. See colab/README.md.
 GIT_REMOTE_URL := $(shell sed -n 's/^project\.git_url=//p' sources.lock)
@@ -25,6 +25,7 @@ help:
 	@echo "  build           Build locally with the configured Buildroot tree"
 	@echo "  colab-build     Build the ISO on a fresh Colab VM (requires a pushed HEAD)"
 	@echo "  colab-fetch     Download release artifacts into releases/ and verify SHA-256"
+	@echo "  colab-status    Show build progress from the VM build.log"
 	@echo "  colab-stop      Release the Colab build session"
 	@echo "  clean           Remove Buildroot output objects"
 	@echo "  distclean       Remove .work/"
@@ -70,6 +71,11 @@ colab-fetch:
 	done < "$(RELEASE_DIR)/ARTIFACTS.txt"
 	@rm -f "$(RELEASE_DIR)/ARTIFACTS.txt"
 	cd "$(RELEASE_DIR)" && sha256sum -c landisk-*.iso.sha256
+
+colab-status:
+	@colab status -s "$(COLAB_SESSION)" 2>/dev/null | tail -2
+	@colab download -s "$(COLAB_SESSION)" "$(COLAB_EXPORT_DIR)/build.log" /tmp/landisk-build.log >/dev/null 2>&1 && { echo "--- build.log tail ---"; tail -15 /tmp/landisk-build.log; } || echo "build.log not available yet"
+	@colab download -s "$(COLAB_SESSION)" "$(COLAB_EXPORT_DIR)/ARTIFACTS.txt" /tmp/landisk-artifacts.txt >/dev/null 2>&1 && { echo "BUILD COMPLETE, artifacts:"; cat /tmp/landisk-artifacts.txt; } || echo "artifacts not ready yet"
 
 colab-stop:
 	colab stop -s "$(COLAB_SESSION)"

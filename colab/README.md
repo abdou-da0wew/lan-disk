@@ -9,7 +9,8 @@ Authenticate once; `colab sessions` triggers Google OAuth on first use.
 1. Push the exact revision to build: `git push origin main`. `make colab-build` refuses unpushed commits.
 2. `make colab-build` provisions a fresh CPU VM, installs the pinned host packages, clones the pushed ref, runs the offline input checks and `colab/build.py` inside the kernel, streams package-level progress to the terminal, writes release artifacts to `/content/landisk-release` plus an `ARTIFACTS.txt` list, and keeps the session alive.
 3. `make colab-fetch` downloads the ISO, SHA-256 checksum, build manifest and build log into `releases/`, then verifies the ISO checksum locally with `sha256sum -c`.
-4. `make colab-stop` releases the VM.
+4. `make colab-status` shows progress any time: session state, the tail of the VM-side `build.log`, and whether final artifacts (`ARTIFACTS.txt`) exist yet. It downloads the log over the file-transfer channel, so it works even while the build kernel is busy. If `ARTIFACTS.txt` downloads, the build is complete and `make colab-fetch` is next.
+5. `make colab-stop` releases the VM.
 
 Overridable variables:
 
