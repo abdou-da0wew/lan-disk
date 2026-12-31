@@ -1,7 +1,7 @@
 # LanDisk TODO
 
 ## First release
-- [ ] Build dual BIOS/UEFI x86-64 live ISO from pinned Buildroot.
+- [x] Build dual BIOS/UEFI x86-64 live ISO from pinned Buildroot.
 - [ ] Run RAM-root live system and positively identify/exclude boot medium.
 - [ ] Obtain/renew DHCPv4; validate DHCPv6/IPv6 where enabled.
 - [ ] Advertise unique hostname and _landisk._tcp.local.

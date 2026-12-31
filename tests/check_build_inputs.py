@@ -86,6 +86,24 @@ def main() -> None:
     # tarball; BR2_DOWNLOAD_FORCE_CHECK_HASHES requires a hash file per
     # package RAWNAME, keyed by patches/<pkg>/<version>/<pkg>.hash.
     assert headers_hash == kernel_hash
+    # dhcpcd 10.5.2 only honours ia_na inside an interface block; a global
+    # ia_na logs "IA with IAID must belong in an interface block" and the
+    # DHCPv6 IA_NA is never requested. Interface names are predictable
+    # (enp0s3), so the block must use the fnmatch pattern '*'.
+    dhcpcd_conf = read(
+        "buildroot-external/board/landisk/x86_64/rootfs-overlay/etc/dhcpcd.conf"
+    )
+    conf_lines = [
+        line.strip()
+        for line in dhcpcd_conf.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    ]
+    assert "interface *" in conf_lines
+    iface_index = conf_lines.index("interface *")
+    assert any(
+        line.startswith("ia_na") for line in conf_lines[iface_index + 1 :]
+    )
+    assert not any(line.startswith("ia_na") for line in conf_lines[:iface_index])
     assert notebook["nbformat"] == 4 and len(notebook["cells"]) >= 4
     assert "BR2_JLEVEL" in builder
     assert "Top-level make -jN" in builder

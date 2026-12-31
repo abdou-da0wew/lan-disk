@@ -8,18 +8,19 @@ Every milestone requires evidence. Files existing is not proof of behavior.
 - [x] Select Buildroot external tree and Rust userspace architecture.
 - [x] Define discovery and security boundary.
 - [x] Force NBD 3.26.1 GnuTLS support and patch the server to require client certificates; dry-run applied against the exact release tarball.
-- [ ] Build NBD and prove HAVE_GNUTLS=1, then pass negative/positive mutual-TLS handshake tests.
-- [ ] Prove the hybrid ISO boots under BIOS and UEFI.
+- [x] Build NBD and prove HAVE_GNUTLS=1 (build gate in colab/build.py).
+- [ ] Pass negative/positive mutual-TLS handshake tests.
+- [x] Prove the hybrid ISO boots under BIOS and UEFI (QEMU SeaBIOS and OVMF reached the login prompt).
 
 ## M1 - Git and build skeleton
 - [x] Add Buildroot external-tree metadata and x86-64 defconfig.
 - [x] Add reproducible source pins/checksums.
 - [x] Add Colab notebook and build entry point.
-- [ ] Produce a diagnostic first-boot ISO with console logs.
+- [x] Produce a diagnostic first-boot ISO with console logs.
 - [x] Commit baseline and record build environment.
 
 ## M2 - Bootable live OS
-- [ ] Boot in QEMU under SeaBIOS and OVMF.
+- [x] Boot in QEMU under SeaBIOS and OVMF.
 - [ ] Boot on target PC from flashed USB.
 - [ ] Verify initramfs root, RAM use and boot-medium exclusion.
 - [ ] Verify Ethernet driver/link, DHCPv4 lease and renewal.
