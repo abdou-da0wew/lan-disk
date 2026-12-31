@@ -7,7 +7,7 @@ Primary interface is the official Google Colab CLI (googlecolab/google-colab-cli
 Authenticate once; `colab sessions` triggers Google OAuth on first use.
 
 1. Push the exact revision to build: `git push origin main`. `make colab-build` refuses unpushed commits.
-2. `make colab-build` provisions a fresh CPU VM, installs the pinned host packages, clones the pushed ref, runs the offline input checks and `colab/build.py`, writes release artifacts to `/content/landisk-release` plus an `ARTIFACTS.txt` list, and keeps the session alive.
+2. `make colab-build` provisions a fresh CPU VM, installs the pinned host packages, clones the pushed ref, runs the offline input checks and `colab/build.py` inside the kernel, streams package-level progress to the terminal, writes release artifacts to `/content/landisk-release` plus an `ARTIFACTS.txt` list, and keeps the session alive.
 3. `make colab-fetch` downloads the ISO, SHA-256 checksum, build manifest and build log into `releases/`, then verifies the ISO checksum locally with `sha256sum -c`.
 4. `make colab-stop` releases the VM.
 

@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import pathlib
+import runpy
 import shutil
 import subprocess
 import sys
@@ -67,12 +68,39 @@ def run(command: list[str], *, cwd: pathlib.Path | None = None, env: dict[str, s
     subprocess.run([str(part) for part in command], cwd=cwd, check=True, env=env)
 
 
+def fail(message: str) -> None:
+    """Raise RuntimeError instead of SystemExit.
+
+    This file also executes inside a Colab kernel, where an escaping
+    SystemExit can terminate the whole runtime instead of one command.
+    """
+    raise RuntimeError(message)
+
+
+def run_python_in_kernel(script: pathlib.Path, argv: list[str]) -> None:
+    """Execute a project script inside the running kernel.
+
+    File-descriptor output of child processes never reaches the kernel
+    stdout that `colab run` streams, so build entry points must run
+    in-process for their progress to be visible to the supervisor.
+    """
+    original_argv = sys.argv
+    try:
+        sys.argv = [str(script), *argv]
+        runpy.run_path(str(script), run_name="__main__")
+    except SystemExit as error:
+        if error.code not in (None, 0):
+            raise RuntimeError(f"{script.name} failed with exit code {error.code}") from error
+    finally:
+        sys.argv = original_argv
+
+
 def validate_git_url(url: str) -> None:
     """Reject anything that is not plain, credential-free HTTPS."""
     if not url.startswith("https://"):
-        raise SystemExit(f"Refusing non-HTTPS project URL: {url}")
+        fail(f"Refusing non-HTTPS project URL: {url}")
     if "@" in url or " " in url:
-        raise SystemExit("Project URL must not embed credentials or whitespace")
+        fail("Project URL must not embed credentials or whitespace")
 
 
 def stage_bootstrap() -> None:
@@ -97,25 +125,20 @@ def stage_clone(git_url: str, ref: str, commit: str | None) -> None:
 
 
 def stage_build(jobs: int, export_dir: pathlib.Path) -> None:
-    if not (PROJECT_DIR / "colab" / "build.py").is_file():
-        raise SystemExit("Project checkout is missing colab/build.py; run the clone stage first")
+    build_script = PROJECT_DIR / "colab" / "build.py"
+    check_script = PROJECT_DIR / "tests" / "check_build_inputs.py"
+    if not build_script.is_file():
+        fail("Project checkout is missing colab/build.py; run the clone stage first")
+    if not check_script.is_file():
+        fail("Project checkout is missing tests/check_build_inputs.py")
 
-    run([sys.executable, str(PROJECT_DIR / "tests" / "check_build_inputs.py")])
+    run_python_in_kernel(check_script, [])
     export_dir.mkdir(parents=True, exist_ok=True)
-    run(
-        [
-            sys.executable,
-            str(PROJECT_DIR / "colab" / "build.py"),
-            "--jobs",
-            str(jobs),
-            "--export-dir",
-            str(export_dir),
-        ]
-    )
+    run_python_in_kernel(build_script, ["--jobs", str(jobs), "--export-dir", str(export_dir)])
 
     manifest_path = export_dir / "build-manifest.json"
     if not manifest_path.is_file():
-        raise SystemExit("build-manifest.json is missing; the build did not complete")
+        fail("build-manifest.json is missing; the build did not complete")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     artifacts = [
         manifest["release_image"],
@@ -125,7 +148,7 @@ def stage_build(jobs: int, export_dir: pathlib.Path) -> None:
     ]
     missing = [name for name in artifacts if not (export_dir / name).is_file()]
     if missing:
-        raise SystemExit(f"Missing release artifacts: {', '.join(missing)}")
+        fail(f"Missing release artifacts: {', '.join(missing)}")
     (export_dir / ARTIFACT_LIST_NAME).write_text("\n".join(artifacts) + "\n", encoding="utf-8")
     print("Release artifacts:")
     for name in artifacts:

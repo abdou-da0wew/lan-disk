@@ -55,6 +55,10 @@ def main() -> None:
     assert "check_build_inputs.py" in remote
     assert "colab" in remote and "build.py" in remote
     assert "ARTIFACTS.txt" in remote
+    assert "runpy" in remote and "run_path" in remote
+    assert "def run_python_in_kernel" in remote
+    assert "ECHO_INTERVAL_SECONDS" in builder
+    assert "reporthook" in builder
     assert "colab-build" in makefile
     assert "colab-fetch" in makefile
     assert "colab-stop" in makefile

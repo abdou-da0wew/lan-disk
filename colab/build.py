@@ -9,7 +9,9 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 import urllib.request
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -27,6 +29,12 @@ OUTPUT_DIR = WORK_ROOT / "output"
 EXTERNAL_DIR = PROJECT_ROOT / "buildroot-external"
 DEFCONFIG = "landisk_x86_64_defconfig"
 
+# Logged commands echo a bounded subset of their output to stdout so
+# supervisors (colab run) see liveness; the complete output stays in the log.
+ECHO_INTERVAL_SECONDS = 10.0
+FAILURE_TAIL_LINES = 40
+DOWNLOAD_REPORT_BYTES = 16 * 1024 * 1024
+
 
 def run(command: list[str], *, cwd: Path | None = None, log_path: Path | None = None, env: dict[str, str] | None = None) -> None:
     print("+", " ".join(command), flush=True)
@@ -35,20 +43,32 @@ def run(command: list[str], *, cwd: Path | None = None, log_path: Path | None = 
         return
 
     log_path.parent.mkdir(parents=True, exist_ok=True)
-    result = subprocess.run(
-        command,
-        cwd=cwd,
-        text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        check=False,
-        env=env,
-    )
-    with log_path.open("a", encoding="utf-8") as stream:
-        stream.write(result.stdout)
-    print(result.stdout, end="", flush=True)
-    if result.returncode:
-        raise subprocess.CalledProcessError(result.returncode, command)
+    tail: deque[str] = deque(maxlen=FAILURE_TAIL_LINES)
+    last_echo = 0.0
+    with log_path.open("a", encoding="utf-8") as log_stream:
+        process = subprocess.Popen(
+            command,
+            cwd=cwd,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            env=env,
+        )
+        assert process.stdout is not None
+        for line in process.stdout:
+            log_stream.write(line)
+            tail.append(line)
+            now = time.monotonic()
+            is_step_header = line.startswith(">>>")
+            is_error = "error" in line.lower()
+            if is_step_header or is_error or (now - last_echo) >= ECHO_INTERVAL_SECONDS:
+                print(line, end="", flush=True)
+                last_echo = now
+        returncode = process.wait()
+    if returncode:
+        print(f"Command failed with exit code {returncode}; last {FAILURE_TAIL_LINES} log lines:", flush=True)
+        print("".join(tail), end="", flush=True)
+        raise subprocess.CalledProcessError(returncode, command)
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -97,7 +117,16 @@ def ensure_kernel_archive() -> Path:
     temporary = archive.with_suffix(archive.suffix + ".part")
     temporary.unlink(missing_ok=True)
     print(f"Downloading pinned Linux source: {KERNEL_URL}")
-    urllib.request.urlretrieve(KERNEL_URL, temporary)
+    reported = 0
+
+    def report_progress(count: int, block_size: int, total_size: int) -> None:
+        nonlocal reported
+        downloaded = count * block_size
+        if downloaded - reported >= DOWNLOAD_REPORT_BYTES:
+            reported = downloaded
+            print(f"  downloaded {downloaded // (1024 * 1024)} of {total_size // (1024 * 1024)} MiB", flush=True)
+
+    urllib.request.urlretrieve(KERNEL_URL, temporary, reporthook=report_progress)
 
     actual_hash = sha256(temporary)
     if actual_hash != KERNEL_SHA256:
@@ -131,6 +160,13 @@ def set_build_jobs(config_path: Path, jobs: int) -> None:
 
 
 def main() -> int:
+    # Line-buffer stdout when it is a pipe (subprocess mode); kernel-managed
+    # streams handle their own flushing and may not support reconfigure.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(line_buffering=True)
+        except AttributeError:
+            pass
     parser = argparse.ArgumentParser()
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--export-dir", type=Path, default=Path("/content/landisk-release"))
