@@ -1,0 +1,19 @@
+# LanDisk upstream source pins
+# SHA256 values are checked before compilation.
+
+buildroot.version=2026.11
+buildroot.commit=fdd5941e9753447802dc5fdcd67da3fc31f86659
+
+linux.version=6.18.71
+linux.archive=linux-6.18.71.tar.xz
+linux.sha256=d11c81147c62c5e79497a5b21c53e157cc76ffca768b677f52d8433664896536
+linux.sha256.source=https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
+
+nbd.version=3.26.1
+nbd.tls.configure=--with-gnutls
+nbd.tls.required=true
+
+dhcpcd.version=10.5.2
+
+# Rust and crate versions will be pinned when the daemon/client workspace
+# is introduced, together with the target Rust compiler selection.

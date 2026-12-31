@@ -1,0 +1,1 @@
+The ISO is assembled by grub-mkrescue on the Colab build host. GRUB supplies BIOS and UEFI El Torito boot entries and a hybrid disk layout. This is accepted only after xorriso inspection plus SeaBIOS and OVMF boot tests. Secure Boot is not supported in the first release; disable it until a signed boot chain is implemented.
