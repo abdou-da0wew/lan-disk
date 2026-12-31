@@ -109,6 +109,12 @@ def main() -> None:
     # errors on sit0 and IAID conflicts on lo.
     assert "denyinterfaces lo sit0" in conf_lines
     assert conf_lines.index("denyinterfaces lo sit0") < iface_index
+    # Terascale 2 Radeon (HD 5000/6000) + Sandy Bridge target hardware goes
+    # black after GRUB when the kernel modesets the GPU. The appliance
+    # needs only a text console, so KMS stays off in the boot entry.
+    grub_cfg = read("buildroot-external/board/landisk/x86_64/grub.cfg")
+    assert "nomodeset" in grub_cfg
+    assert "radeon.modeset=0" in grub_cfg
     assert notebook["nbformat"] == 4 and len(notebook["cells"]) >= 4
     assert "BR2_JLEVEL" in builder
     assert "Top-level make -jN" in builder
