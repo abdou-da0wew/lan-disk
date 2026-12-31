@@ -97,6 +97,14 @@ def ensure_buildroot() -> None:
             str(BUILDROOT_DIR),
         ])
 
+    # The release branch can advance past the pinned commit after the tag;
+    # check out the exact pin instead of trusting the branch tip.
+    try:
+        run(["git", "-C", str(BUILDROOT_DIR), "fetch", "--depth", "1", "origin", BUILDROOT_COMMIT])
+    except subprocess.CalledProcessError:
+        run(["git", "-C", str(BUILDROOT_DIR), "fetch", "origin", BUILDROOT_COMMIT])
+    run(["git", "-C", str(BUILDROOT_DIR), "checkout", "--force", "--quiet", BUILDROOT_COMMIT])
+
     actual_commit = git("rev-parse", "HEAD", cwd=BUILDROOT_DIR)
     if actual_commit != BUILDROOT_COMMIT:
         raise SystemExit(

@@ -38,6 +38,8 @@ check:
 fetch-buildroot:
 	@mkdir -p "$(PROJECT_DIR)/.work"
 	@if test ! -d "$(BUILDROOT_DIR)/.git"; then git clone --depth 1 --branch "$(BUILDROOT_VERSION)" https://gitlab.com/buildroot.org/buildroot.git "$(BUILDROOT_DIR)"; fi
+	@git -C "$(BUILDROOT_DIR)" fetch --depth 1 origin "$(BUILDROOT_COMMIT)" 2>/dev/null || git -C "$(BUILDROOT_DIR)" fetch origin "$(BUILDROOT_COMMIT)"
+	@git -C "$(BUILDROOT_DIR)" checkout --force --quiet "$(BUILDROOT_COMMIT)"
 	@test "$$(git -C "$(BUILDROOT_DIR)" rev-parse HEAD)" = "$(BUILDROOT_COMMIT)" || (echo "Buildroot commit mismatch" >&2; exit 1)
 
 configure: fetch-buildroot

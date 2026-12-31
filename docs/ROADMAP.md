@@ -12,11 +12,11 @@ Every milestone requires evidence. Files existing is not proof of behavior.
 - [ ] Prove the hybrid ISO boots under BIOS and UEFI.
 
 ## M1 - Git and build skeleton
-- [ ] Add Buildroot external-tree metadata and x86-64 defconfig.
-- [ ] Add reproducible source pins/checksums.
-- [ ] Add Colab notebook and build entry point.
+- [x] Add Buildroot external-tree metadata and x86-64 defconfig.
+- [x] Add reproducible source pins/checksums.
+- [x] Add Colab notebook and build entry point.
 - [ ] Produce a diagnostic first-boot ISO with console logs.
-- [ ] Commit baseline and record build environment.
+- [x] Commit baseline and record build environment.
 
 ## M2 - Bootable live OS
 - [ ] Boot in QEMU under SeaBIOS and OVMF.
