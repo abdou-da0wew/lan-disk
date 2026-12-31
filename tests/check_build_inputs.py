@@ -104,6 +104,11 @@ def main() -> None:
         line.startswith("ia_na") for line in conf_lines[iface_index + 1 :]
     )
     assert not any(line.startswith("ia_na") for line in conf_lines[:iface_index])
+    # denyinterfaces is global-only: placed after the interface block it is
+    # parsed as interface-scoped and ignored, leaving dhcpcd to spam BPF
+    # errors on sit0 and IAID conflicts on lo.
+    assert "denyinterfaces lo sit0" in conf_lines
+    assert conf_lines.index("denyinterfaces lo sit0") < iface_index
     assert notebook["nbformat"] == 4 and len(notebook["cells"]) >= 4
     assert "BR2_JLEVEL" in builder
     assert "Top-level make -jN" in builder
