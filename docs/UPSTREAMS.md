@@ -6,7 +6,7 @@
 | Linux kernel | 6.18.71 | Current 6.18 long-term patch release; archive SHA-256 checked before Buildroot uses it |
 | NBD | 3.26.1 | Buildroot 2026.11 package version; TLS is forced through GnuTLS |
 | dhcpcd | 10.5.2 | Buildroot 2026.11 package version; appliance is a DHCP client |
-| mDNS | mdns-sd Rust crate | Pin in Cargo.lock when daemon workspace is added |
+| mDNS | mdns-sd 0.23.1 | IPv4/IPv6 DNS-SD advertise and browse; lock in Cargo.lock when daemon workspace is added |
 | Rust | Stable toolchain | Exact version will be locked with the daemon/client and Buildroot target support |
 
 ## Integrity rules
@@ -29,3 +29,8 @@ The appliance must not start an NBD listener until the generated nbd-server has 
 The NBD protocol leaves client certificate requirements to each server implementation. NBD 3.26.1's server configures a trust store and verifies peer certificates, but its default GnuTLS request mode is GNUTLS_CERT_REQUEST. That does not require every peer to present a certificate.
 
 LanDisk patches nbd-server.c under buildroot-external/patches/nbd/3.26.1/ to use GNUTLS_CERT_REQUIRE. The patch was dry-run applied against the exact upstream 3.26.1 release tarball. The Buildroot build must prove the patched source and HAVE_GNUTLS=1, followed by a negative test without a client certificate and a positive test using a certificate signed by the appliance CA.
+
+
+## Physical block-device exports
+
+The NBD 3.26.1 server opens the configured export path and uses BLKGETSIZE64 to discover a Linux block device's capacity when the kernel exposes that ioctl. It falls back to fstat and lseek size detection. This supports exporting an actual block-device node, rather than requiring an image file. The source was checked in the exact 3.26.1 release archive.

@@ -19,3 +19,6 @@ dhcpcd.version=10.5.2
 
 # Rust and crate versions will be pinned when the daemon/client workspace
 # is introduced, together with the target Rust compiler selection.
+mdns-sd.version=0.23.1
+mdns-sd.features=dns-sd,ipv4,ipv6
+dhcpcd.ipv6_ia_na=1

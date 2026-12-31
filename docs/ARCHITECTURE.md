@@ -28,7 +28,7 @@ No router, NAT, bridge, access point, DHCP server, tunnel, public endpoint, or i
 Buildroot and kernel versions are pinned independently. Updating either is a deliberate maintenance change.
 
 ## NBD data path
-The Linux NBD kernel client maps a remote export to a local block device. The client loads the NBD module; the NBD server is userspace on the appliance. This provides a normal /dev/nbdN device usable with lsblk, fdisk, parted, dd and other block tools.
+The Linux NBD kernel client maps a remote export to a local block device. The client loads the NBD module; the NBD server is userspace on the appliance. This provides a normal /dev/nbdN device usable with lsblk, fdisk, parted, dd and other block tools. NBD 3.26.1 opens the configured export path and detects block-device size using BLKGETSIZE64 when available, with fstat/lseek fallbacks; a physical /dev node can be exported directly.
 
 Use upstream NBD. The project owns inventory, policy, pairing, authorization and process lifecycle, not a new block protocol. NBD supports TLS negotiation, but Buildroot's nbd package does not currently declare GnuTLS as a dependency. The package integration must be extended and the resulting build must prove TLS is actually enabled. This is an early build gate.
 
@@ -38,7 +38,7 @@ Rust is primary for the appliance daemon and state machine, sysfs/udev inventory
 The upstream Linux kernel and existing NBD tools provide kernel and transport functions. No custom kernel driver is planned. C remains in the upstream kernel and dependencies; add a C shim only if a real ABI requires it. Buildroot provides Cargo package infrastructure for target Rust binaries.
 
 ## DHCP, hostname and advertising
-The appliance is a DHCP client, not a DHCP server. DHCP supplies address, subnet, router, DNS options, lease duration, renewals and recovery after link changes. V1 targets DHCPv4; DHCPv6 and IPv6 RA/SLAAC support will be enabled and tested where the selected client provides reliable coverage.
+The appliance is a DHCP client, not a DHCP server. DHCP supplies address, subnet, router, DNS options, lease duration, renewals and recovery after link changes. V1 targets DHCPv4 and DHCPv6 IA_NA address assignment, with IPv6 router advertisements/SLAAC enabled as well. The client must handle lease renew/rebind, address changes and link recovery. If the router only offers DHCPv4, the appliance remains fully usable over IPv4.
 
 The appliance advertises a unique hostname such as landisk-a1b2c3.local and DNS-SD service _landisk._tcp.local. TXT metadata is limited to protocol version, port, TLS-required status and capabilities. The laptop browses DNS-SD rather than scanning arbitrary ports.
 

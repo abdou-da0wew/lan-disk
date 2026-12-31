@@ -6,8 +6,9 @@ Raw block-device access can overwrite partition tables, bootloaders, filesystems
 - DHCP client only; never run a DHCP server.
 - No routing, forwarding, NAT, bridge, Wi-Fi AP, tunnel, relay, public endpoint or router port-forward.
 - Bind listeners only to the active LAN address/interface. Never bind wildcard addresses.
-- nftables input policy is default deny.
-- Allow established traffic, DHCP client traffic/replies, IPv6 ND/RA if enabled, mDNS UDP/5353 on the local link, and NBD/control ports from the directly connected subnet.
+- nftables input, output and forward policies are default deny. The appliance must not forward packets or initiate arbitrary outbound connections.
+- Allow established traffic, DHCP client traffic/replies, IPv6 neighbor discovery/router advertisements, mDNS UDP/5353 on the local link, and NBD/control ports only from the directly connected subnet and selected LAN interface.
+- Outbound traffic is limited to DHCP client packets, mDNS multicast and required IPv6 neighbor/router-discovery packets. Do not permit general DNS/HTTP/HTTPS egress or forwarding.
 - Update listeners and firewall rules after DHCP renew, address change, link loss or interface replacement.
 - mDNS records are untrusted hints, never authorization.
 - No web admin dashboard in v1.
