@@ -17,11 +17,12 @@ Raw block-device access can overwrite partition tables, bootloaders, filesystems
 - Each paired client receives a unique certificate; the private key stays on that client.
 - Control and NBD transport require mutual TLS.
 - NBD TLS is mandatory; no plaintext fallback or downgrade.
-- Verify appliance identity and client certificate authorization.
-- Support credential revocation.
+- The NBD server patch changes its GnuTLS client-certificate request from optional to required. A client without a certificate must fail the TLS handshake.
+- Verify appliance identity and client certificate authorization against a dedicated local CA.
+- Support credential revocation. A future revocation list must be applied before the first export becomes writable.
 - Per-export IP/CIDR allowlists are defense in depth, not authentication.
 
-The Buildroot NBD package TLS path must be compiled and tested before this requirement is considered implemented. If mutual TLS cannot be made reliable, stop and choose a proven TLS-capable arrangement rather than weakening the requirement.
+Buildroot's NBD package must be built with --with-gnutls. The LanDisk version-specific patch must be present, and tests must prove both that an uncredentialed client is rejected and a valid paired client is accepted. A successful TLS-only build is not sufficient evidence.
 
 ## Disk safeguards
 - Never automatically export or mount drives.

@@ -18,7 +18,8 @@ help:
 	@echo "  distclean       Remove .work/"
 
 check:
-	python3 -m py_compile colab/build.py
+	python3 -m py_compile colab/build.py tests/check_build_inputs.py
+	python3 tests/check_build_inputs.py
 	python3 -m json.tool colab/build.ipynb >/dev/null
 	sh -n buildroot-external/board/landisk/x86_64/post-image.sh
 

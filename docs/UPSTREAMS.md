@@ -22,3 +22,10 @@
 NBD 3.26.1 detects GnuTLS optionally by default. The Buildroot external.mk appends --with-gnutls and adds gnutls to NBD_DEPENDENCIES. Upstream configure treats an explicitly requested but missing GnuTLS installation as a fatal configuration error, so the package cannot silently fall back to a plaintext-only build.
 
 The appliance must not start an NBD listener until the generated nbd-server has been verified to expose its TLS options and a real client/server mutual-TLS test has passed.
+
+
+## NBD client certificate enforcement
+
+The NBD protocol leaves client certificate requirements to each server implementation. NBD 3.26.1's server configures a trust store and verifies peer certificates, but its default GnuTLS request mode is GNUTLS_CERT_REQUEST. That does not require every peer to present a certificate.
+
+LanDisk patches nbd-server.c under buildroot-external/patches/nbd/3.26.1/ to use GNUTLS_CERT_REQUIRE. The patch was dry-run applied against the exact upstream 3.26.1 release tarball. The Buildroot build must prove the patched source and HAVE_GNUTLS=1, followed by a negative test without a client certificate and a positive test using a certificate signed by the appliance CA.

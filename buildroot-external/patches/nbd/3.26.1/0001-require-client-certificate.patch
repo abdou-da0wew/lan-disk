@@ -1,0 +1,12 @@
+From: LanDisk maintainers
+Subject: [PATCH] Require client certificate for TLS sessions
+
+NBD 3.26.1 requests a client certificate but permits peers to omit one.
+Raw block exports require the TLS handshake to reject unauthenticated peers.
+Use GNUTLS_CERT_REQUIRE; the existing callback validates the client chain and validity.
+
+--- a/nbd-server.c
++++ b/nbd-server.c
+@@ -2496 +2496 @@
+-	gnutls_certificate_server_set_request(*session, GNUTLS_CERT_REQUEST);
++	gnutls_certificate_server_set_request(*session, GNUTLS_CERT_REQUIRE);

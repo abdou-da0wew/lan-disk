@@ -12,6 +12,8 @@ linux.sha256.source=https://cdn.kernel.org/pub/linux/kernel/v6.x/sha256sums.asc
 nbd.version=3.26.1
 nbd.tls.configure=--with-gnutls
 nbd.tls.required=true
+nbd.tls.client_cert=GNUTLS_CERT_REQUIRE
+nbd.tls.patch=buildroot-external/patches/nbd/3.26.1/0001-require-client-certificate.patch
 
 dhcpcd.version=10.5.2
 

@@ -7,7 +7,8 @@ Every milestone requires evidence. Files existing is not proof of behavior.
 - [x] Select NBD rather than a custom block protocol.
 - [x] Select Buildroot external tree and Rust userspace architecture.
 - [x] Define discovery and security boundary.
-- [ ] Prototype NBD server TLS in Buildroot and prove mutual TLS.
+- [x] Force NBD 3.26.1 GnuTLS support and patch the server to require client certificates; dry-run applied against the exact release tarball.
+- [ ] Build NBD and prove HAVE_GNUTLS=1, then pass negative/positive mutual-TLS handshake tests.
 - [ ] Prove the hybrid ISO boots under BIOS and UEFI.
 
 ## M1 - Git and build skeleton

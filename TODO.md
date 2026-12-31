@@ -15,7 +15,7 @@
 - [ ] Complete QEMU and physical-hardware verification with checksums.
 
 ## Risks to close early
-- Verify Buildroot NBD TLS/GnuTLS integration.
+- Verify Buildroot NBD TLS/GnuTLS integration and run negative/positive client-certificate handshake tests.
 - Prove BIOS/UEFI hybrid ISO construction.
 - Fail closed when boot USB identity is unknown.
 - Test actual storage/Ethernet driver coverage.

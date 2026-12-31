@@ -143,6 +143,9 @@ def main() -> int:
         raise SystemExit("LanDisk Buildroot external tree is missing")
     if not (EXTERNAL_DIR / "configs" / DEFCONFIG).is_file():
         raise SystemExit(f"Missing {DEFCONFIG}; the live image configuration is not ready")
+    nbd_patch = EXTERNAL_DIR / "patches/nbd/3.26.1/0001-require-client-certificate.patch"
+    if not nbd_patch.is_file():
+        raise SystemExit("Missing mandatory NBD client-certificate patch")
 
     if git("status", "--porcelain", cwd=PROJECT_ROOT):
         raise SystemExit("Refusing to build a dirty Git checkout. Commit or discard changes first.")
@@ -179,6 +182,17 @@ def main() -> int:
     # is experimental and intentionally not used.
     run(common, log_path=log_path, env=environment)
     run([*common, "legal-info"], log_path=log_path, env=environment)
+
+    nbd_build = OUTPUT_DIR / "build" / "nbd-3.26.1"
+    nbd_config = nbd_build / "config.h"
+    nbd_source = nbd_build / "nbd-server.c"
+    nbd_binary = OUTPUT_DIR / "target/usr/bin/nbd-server"
+    if not nbd_config.is_file() or "#define HAVE_GNUTLS 1" not in nbd_config.read_text(encoding="utf-8", errors="replace"):
+        raise SystemExit("NBD was not built with GnuTLS (expected HAVE_GNUTLS=1)")
+    if not nbd_source.is_file() or "GNUTLS_CERT_REQUIRE" not in nbd_source.read_text(encoding="utf-8", errors="replace"):
+        raise SystemExit("The mandatory NBD client-certificate patch was not applied")
+    if not nbd_binary.is_file():
+        raise SystemExit("NBD server binary is missing from the target root filesystem")
 
     image_path = OUTPUT_DIR / "images" / "landisk.iso"
     report_path = OUTPUT_DIR / "images" / "landisk-iso-report.txt"
